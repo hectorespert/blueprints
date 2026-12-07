@@ -182,6 +182,37 @@ Or manually: copy it to `<config>/blueprints/automation/hectorespert/ac_dehumidi
 
 ---
 
+### 6. BOINC Compute by Tariff Period
+
+Lets BOINC compute only during the cheap periods of a time-of-use electricity
+tariff (P3 by default) and suspends it in every other period. Uses the
+"Computing" switch of each computer from the
+[BOINC integration](https://github.com/hectorespert/ha-boinc) (0.5.0 or later).
+
+**Use case:** volunteer computing on several machines without paying peak
+prices for it.
+
+**Features:**
+- Switching on sets BOINC to "Run based on preferences", so BOINC's own
+  preferences (e.g. not computing while the computer is in use) still apply.
+  Switching off sets "Suspend": a hard stop, work since the last checkpoint is
+  computed again on resume
+- Only commands switches that are not already in the wanted state, so a
+  computer set to "Run always" by hand is left alone in a cheap period
+- Applies the current period when Home Assistant starts, waiting up to
+  5 minutes for the period sensor to load
+- Aligns a computer as soon as it comes back online, without touching the
+  others
+- Ignores the period sensor going `unavailable` or `unknown`
+
+**Installation:**
+
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fhectorespert%2Fblueprints%2Fmain%2Fblueprints%2Fboinc_compute_by_tariff_period.yaml)
+
+Or manually: copy it to `<config>/blueprints/automation/hectorespert/boinc_compute_by_tariff_period.yaml`
+
+---
+
 ## Recommended Setup
 
 For a complete Follow Me system:

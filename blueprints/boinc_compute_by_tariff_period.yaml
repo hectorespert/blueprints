@@ -1,0 +1,129 @@
+blueprint:
+  name: BOINC Compute by Tariff Period
+  description: >
+    Lets BOINC compute only during the cheap periods of a time-of-use
+    electricity tariff, and suspends it in every other period.
+
+    Works with the BOINC integration (ha-boinc 0.5.0 or later): pick the
+    "Computing" switch of each computer. Switching it on sets BOINC to "Run
+    based on preferences", so BOINC's own preferences (e.g. not computing while
+    the computer is in use) still apply. Switching it off sets "Suspend": tasks
+    pause right away, and work done since their last checkpoint is computed
+    again when they resume. The GPU computing switch is not needed, suspending
+    computing also stops GPU tasks.
+
+    Only switches that are not in the wanted state are commanded, so a computer
+    set to "Run always" by hand is left alone during a cheap period.
+
+    The state is also applied when Home Assistant starts, so a period change
+    missed while it was down is caught up, and to a computer as soon as it
+    comes back online, so a computer switched on in an expensive period does
+    not start computing.
+  domain: automation
+
+  input:
+
+    period_sensor:
+      name: Tariff period sensor
+      description: >
+        Sensor reporting the current tariff period, e.g. P1, P2 or P3.
+      selector:
+        entity:
+          domain: sensor
+
+    compute_periods:
+      name: Periods to compute in
+      description: >
+        BOINC computes while the sensor reports one of these periods, and is
+        suspended in any other one. Values must match the sensor state exactly.
+        Tariffs with more periods (e.g. P4 to P6) can be typed in.
+      default:
+        - P3
+      selector:
+        select:
+          multiple: true
+          custom_value: true
+          options:
+            - P1
+            - P2
+            - P3
+
+    computing_switches:
+      name: BOINC computing switches
+      description: The "Computing" switch of each computer running BOINC.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: boinc
+              domain: switch
+
+
+trigger:
+
+  # Only state changes: "to: null" ignores attribute-only updates.
+  - platform: state
+    entity_id: !input period_sensor
+    to: ~
+    id: period_changed
+
+  - platform: homeassistant
+    event: start
+    id: ha_start
+
+  # A computer that was switched off or unreachable keeps whatever run mode it
+  # had, so align it as soon as it is back.
+  - platform: state
+    entity_id: !input computing_switches
+    from:
+      - unavailable
+      - unknown
+    id: switch_online
+
+
+variables:
+
+  period_sensor: !input period_sensor
+  compute_periods: !input compute_periods
+  computing_switches: !input computing_switches
+
+
+action:
+
+  # Integrations may still be loading at startup, so wait for the period
+  # sensor. Computers that are not online yet are handled by switch_online.
+  - if:
+      - condition: trigger
+        id: ha_start
+    then:
+      - wait_template: "{{ states(period_sensor) not in ['unavailable', 'unknown'] }}"
+        timeout: "00:05:00"
+        continue_on_timeout: false
+
+  # Read the period after the wait. A switch coming back online only aligns
+  # itself: the rest may have been overridden by hand on purpose.
+  - variables:
+      period: "{{ states(period_sensor) }}"
+      wanted: "{{ 'on' if period in compute_periods else 'off' }}"
+      candidates: >
+        {{ [trigger.entity_id] if trigger.id == 'switch_online'
+           else computing_switches }}
+      targets: >
+        {{ candidates
+           | reject('is_state', ['unavailable', 'unknown', wanted])
+           | list }}
+
+  # With no known period there is nothing to decide.
+  - condition: template
+    value_template: >
+      {{ period not in ['unavailable', 'unknown'] and targets | length > 0 }}
+
+  - service: "switch.turn_{{ wanted }}"
+    continue_on_error: true
+    target:
+      entity_id: "{{ targets }}"
+
+
+mode: queued
+max: 10
+max_exceeded: silent
