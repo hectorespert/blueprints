@@ -1,6 +1,11 @@
 blueprint:
-  name: Virtual Follow Me AC v1
+  name: "[Deprecated] Virtual Follow Me AC v1"
   description: >
+    DEPRECATED: use the Versatile Thermostat integration instead
+    (https://github.com/jmcollin78/versatile_thermostat), with an
+    over_climate thermostat and self-regulation enabled. This blueprint is
+    kept for existing setups but receives no new features.
+
     Basic Follow Me system.
     Compares the external sensor (user's real zone) with the AC's internal
     sensor and adjusts the setpoint to compensate the difference.

@@ -36,6 +36,12 @@ CI (`.github/workflows/test-blueprints.yml`) runs on push/PR to `main`: installs
 
 ## Architecture
 
+**Both Follow Me blueprints are deprecated** in favour of the Versatile
+Thermostat integration (`over_climate` with self-regulation and "follow
+underlying temperature change"). They stay in the repo with their tests for
+existing setups, but get bug fixes only, no new features. The README section
+"Migrating to Versatile Thermostat" maps each piece to its VTherm equivalent.
+
 Two blueprints form a pipeline, connected through a shared `input_number` helper:
 
 ```
