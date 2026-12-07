@@ -1,6 +1,12 @@
 blueprint:
-  name: AC Sync Setpoint to Input Number
+  name: "[Deprecated] AC Sync Setpoint to Input Number"
   description: >
+    DEPRECATED: use the Versatile Thermostat integration instead
+    (https://github.com/jmcollin78/versatile_thermostat). Its over_climate
+    thermostat follows setpoint changes made on the underlying AC, which is
+    what this blueprint did for Follow Me. This blueprint is kept for
+    existing setups but receives no new features.
+
     Sync climate target temperature to an input_number helper.
     Use one automation per AC so remote/dashboard setpoint changes become
     the base target used by Follow Me automation.
