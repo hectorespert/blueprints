@@ -36,6 +36,7 @@ blueprint:
       description: >
         BOINC computes while the sensor reports one of these periods, and is
         suspended in any other one. Values must match the sensor state exactly.
+        Tariffs with more periods (e.g. P4 to P6) can be typed in.
       default:
         - P3
       selector:
@@ -46,9 +47,6 @@ blueprint:
             - P1
             - P2
             - P3
-            - P4
-            - P5
-            - P6
 
     computing_switches:
       name: BOINC computing switches

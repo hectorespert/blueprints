@@ -246,6 +246,18 @@ async def test_supports_several_compute_periods(
     assert targets(turn_on_calls) == [[SWITCH_A, SWITCH_B]]
 
 
+async def test_supports_typed_in_periods(
+    hass: HomeAssistant, turn_on_calls, turn_off_calls
+) -> None:
+    # Six-period tariffs such as 3.0TD are not among the listed options.
+    hass.states.async_set(PERIOD_SENSOR, "P5")
+    await setup_blueprint(hass, {**DEFAULT_INPUT, "compute_periods": ["P6"]})
+
+    await set_period(hass, "P6")
+
+    assert targets(turn_on_calls) == [[SWITCH_A, SWITCH_B]]
+
+
 async def test_minimal_config_computes_in_p3(
     hass: HomeAssistant, turn_on_calls, turn_off_calls
 ) -> None:
